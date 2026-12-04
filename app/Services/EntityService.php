@@ -2,19 +2,20 @@
 
 declare(strict_types=1);
 
-function calculateTotalStockValue(float $price, int $quantity): float
-{
-    return round($price * $quantity, 2);
-}
+namespace App\Services;
 
-/**
- * @throws Exception
- */
-function applyDiscount(float $price, float $discount): float
+use App\Interfaces\LoggerInterface;
+use App\Models\AbstractEntity;
+
+class EntityService
 {
-    if ($discount < 0 || $discount > 100) {
-        throw new Exception('Неприпустиме значення знижки!');
+    public function __construct(private LoggerInterface $logger) {}
+
+    public function processEntity(AbstractEntity $entity): string
+    {
+        $details = $entity->getDetails();
+        $this->logger->log("Оброблено сутність: {$details}");
+
+        return $details;
     }
-
-    return round($price - ($price * $discount / 100), 2);
 }

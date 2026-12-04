@@ -3,63 +3,92 @@
 declare(strict_types=1);
 
 require_once __DIR__.'/vendor/autoload.php';
-require_once __DIR__.'/app/Services/EntityService.php';
-require_once __DIR__.'/app/Services/DataProcessor.php';
 
-use Faker\Factory;
+use App\Core\Database;
+use App\Core\EntityFactory;
+use App\Models\Product;
+use App\Services\ConsoleLogger;
+use App\Services\EntityService;
+use App\Tasks\Book;
+use App\Tasks\Category;
+use App\Tasks\DieselEngine;
+use App\Tasks\TurbojetEngine;
+use App\Tasks\Worker;
 
-$faker = Factory::create('uk_UA');
 ?>
 <!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
-    <title>Лабораторна робота №3 — Варіант 3</title>
+    <title>Лабораторна робота №4 — Варіант 3</title>
 </head>
 <body>
-    <h2>Завдання 2. Користувацькі функції та строга типізація</h2>
+    <h2>Завдання 3. Патерн Singleton (Database)</h2>
     <?php
-    $total = calculateTotalStockValue(1250.50, 8);
+    $db1 = Database::getInstance();
+$db2 = Database::getInstance();
 ?>
-    <p>Загальна вартість товарів на складі: <strong><?= $total ?> грн</strong></p>
+    <p>Чи це один і той самий екземпляр БД? <strong><?= $db1 === $db2 ? 'Так (Singleton працює)' : 'Ні' ?></strong></p>
 
-    <h2>Завдання 3. Анонімні функції (замикання) та Faker</h2>
+    <h2>Завдання 1, 2 та 3. Factory, Наслідування, Інтерфейси та Трейт</h2>
     <?php
-$prices = [];
-for ($i = 0; $i < 10; $i++) {
-    $prices[] = $faker->randomFloat(2, 100, 2000);
-}
+$product = EntityFactory::createEntity('product', [
+    'id' => '101',
+    'createdAt' => '2026-12-04',
+    'name' => 'Ноутбук ASUS ROG Strix',
+    'price' => 45999.99,
+]);
 
-$minThreshold = 500.0;
-$expensivePrices = array_filter(
-    $prices,
-    static function (float $price) use ($minThreshold): bool {
-        return $price > $minThreshold;
-    }
-);
+$user = EntityFactory::createEntity('user', [
+    'id' => '505',
+    'createdAt' => '2026-12-04',
+    'fullName' => 'Вікторія Х.',
+    'email' => 'viktoriia@example.com',
+]);
 ?>
-    <p>Усі 10 цін: <?= implode(', ', $prices) ?></p>
-    <p>Дорожчі за 500 грн: <?= implode(', ', $expensivePrices) ?></p>
+    <p><?= htmlspecialchars($product->getDetails()) ?></p>
+    <p><?= htmlspecialchars($user->getDetails()) ?></p>
 
-    <h2>Завдання 4. Обробка винятків (try-catch-finally)</h2>
+    <?php if ($product instanceof Product) { ?>
+        <p><strong>Експорт товару у JSON (через JsonExportTrait):</strong></p>
+        <pre><?= htmlspecialchars($product->exportToJson()) ?></pre>
+    <?php } ?>
+
+    <h2>Завдання 4. Dependency Injection (EntityService + ConsoleLogger)</h2>
     <?php
-try {
-    $newPrice = applyDiscount(2000.0, 150.0);
-    echo "<p>Ціна зі знижкою: {$newPrice} грн</p>";
-} catch (Exception $e) {
-    echo '<p style="color: red;">Помилка: '.htmlspecialchars($e->getMessage()).'</p>';
-} finally {
-    echo '<p><em>Спробу розрахунку знижки завершено.</em></p>';
-}
+$logger = new ConsoleLogger;
+$service = new EntityService($logger);
+$service->processEntity($product);
+$service->processEntity($user);
 ?>
 
-    <h2>Завдання 5. Індивідуальне завдання (Варіант 3)</h2>
+    <h2>Завдання 6. Індивідуальні завдання (Варіант 3)</h2>
+
+    <h3>1) Композиція класів: Book та Category</h3>
     <?php
-$arrRes = insertZeroAfterPositive([4, -2, 7, 0, 5]);
-$wordsRes = getLastThreeWords('Сучасний інтернет магазин електроніки та техніки');
-$charsRes = digitsFirstLettersLast('a1b2c3d4e5');
+$category = new Category(1, 'Програмування та IT');
+$category->addBook(new Book(1, 'Чистий код', 'Роберт Мартін', 2019));
+$category->addBook(new Book(2, 'PHP 8. Обʼєкти, шаблони та методики програмування', 'Метт Зандстра', 2022));
+$category->addBook(new Book(3, 'Патерни проєктування', 'Ерік Фрімен', 2020));
+
+$foundBook = $category->searchBook('PHP 8');
+$category->removeBook(1);
 ?>
-    <p>1) Масив з нулями після додатних: [<?= implode(', ', $arrRes) ?>]</p>
-    <p>2) Останні 3 слова: <?= htmlspecialchars($wordsRes) ?></p>
-    <p>3) Цифри спочатку, букви в кінці: <?= htmlspecialchars($charsRes) ?></p>
+    <p>Категорія: <strong><?= htmlspecialchars($category->name) ?></strong> (залишилось книг після видалення ID=1: <?= count($category->books) ?>)</p>
+    <p>Результат пошуку «PHP 8»: <strong><?= $foundBook ? htmlspecialchars("{$foundBook->title} ({$foundBook->authors}, {$foundBook->pubYear})") : 'Не знайдено' ?></strong></p>
+
+    <h3>2) Ієрархія класів: Engine &rarr; DieselEngine &rarr; TurbojetEngine</h3>
+    <?php
+$diesel = new DieselEngine('TDI 2.0', 190);
+$turbojet = new TurbojetEngine('АІ-222-25', 5500);
+?>
+    <p><?= htmlspecialchars($diesel->startEngine()) ?></p>
+    <p><?= htmlspecialchars($turbojet->startEngine()) ?></p>
+
+    <h3>3) Інкапсуляція алгоритмів: Worker</h3>
+    <?php
+$worker = new Worker('Олександр Ковальчук', 15000.0, 120, 450.0);
+?>
+    <p>Працівник: <strong><?= htmlspecialchars($worker->name) ?></strong> | Нарахована зарплата: <strong><?= $worker->calculateSalary() ?> грн</strong></p>
 </body>
+</html>
