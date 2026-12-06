@@ -4,34 +4,39 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Product;
-use Illuminate\Http\JsonResponse;
+use App\Models\Tag;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(): View
     {
-        $products = Product::query()
-            ->with(['category:id,name', 'tags:id,name'])
-            ->where('is_active', true)
-            ->paginate(15);
+        $items = Product::with(['category', 'tags'])->orderBy('id', 'desc')->paginate(10);
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $products,
-        ], 200);
+        return view('catalog.index', compact('items'));
     }
 
-    public function store(Request $request): JsonResponse
+    public function create(): View
+    {
+        $categories = Category::orderBy('name')->get();
+        $tags = Tag::orderBy('name')->get();
+
+        return view('catalog.create', compact('categories', 'tags'));
+    }
+
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'name' => ['required', 'string', 'min:2', 'max:255'],
+            'name' => ['required', 'string', 'min:3', 'max:255'],
             'sku' => ['required', 'string', 'unique:products,sku'],
             'price' => ['required', 'numeric', 'min:0'],
             'stock_quantity' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['nullable', 'boolean'],
+            'category_id' => ['required', 'exists:categories,id'],
             'tags' => ['nullable', 'array'],
             'tags.*' => ['integer', 'exists:tags,id'],
         ]);
@@ -42,21 +47,47 @@ class ProductController extends Controller
             $product->tags()->sync($validated['tags']);
         }
 
-        $product->load(['category:id,name', 'tags:id,name']);
-
-        return response()->json([
-            'status' => 'created',
-            'data' => $product,
-        ], 201);
+        return redirect()->route('catalog.index')->with('success', 'Товар успішно створено!');
     }
 
-    public function show(string $id): JsonResponse
+    public function show(Product $catalog): View
     {
-        $product = Product::with(['category', 'tags'])->findOrFail((int) $id);
+        $catalog->load(['category', 'tags']);
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $product,
-        ], 200);
+        return view('catalog.show', ['item' => $catalog]);
+    }
+
+    public function edit(Product $catalog): View
+    {
+        $categories = Category::orderBy('name')->get();
+        $tags = Tag::orderBy('name')->get();
+        $catalog->load('tags');
+
+        return view('catalog.edit', compact('catalog', 'categories', 'tags'));
+    }
+
+    public function update(Request $request, Product $catalog): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'min:3', 'max:255'],
+            'sku' => ['required', 'string', Rule::unique('products', 'sku')->ignore($catalog->id)],
+            'price' => ['required', 'numeric', 'min:0'],
+            'stock_quantity' => ['nullable', 'integer', 'min:0'],
+            'category_id' => ['required', 'exists:categories,id'],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['integer', 'exists:tags,id'],
+        ]);
+
+        $catalog->update($validated);
+        $catalog->tags()->sync($validated['tags'] ?? []);
+
+        return redirect()->route('catalog.index')->with('success', 'Товар успішно оновлено!');
+    }
+
+    public function destroy(Product $catalog): RedirectResponse
+    {
+        $catalog->delete();
+
+        return redirect()->route('catalog.index')->with('success', 'Товар успішно видалено!');
     }
 }

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield("title", "Інтернет-магазин — Laravel")</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="{{ route("home") }}">Інтернет-магазин</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="{{ route("catalog.index") }}">Товари</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route("categories.index") }}">Категорії</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route("tags.index") }}">Теги</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route("catalog.create") }}">+ Додати товар</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="container pb-5">
+        @if (session("success"))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ session("success") }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+        @yield("content")
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
