@@ -23,11 +23,11 @@ class ProductDatabaseTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->getJson('/catalog');
+        $response = $this->get('/catalog');
 
         $response->assertStatus(200)
-            ->assertJsonFragment(['name' => 'iPhone 15'])
-            ->assertJsonFragment(['name' => 'Смартфони']);
+            ->assertSee('iPhone 15')
+            ->assertSee('Смартфони');
     }
 
     public function test_can_create_product_with_category_and_tags_in_database(): void
@@ -40,14 +40,12 @@ class ProductDatabaseTest extends TestCase
             'name' => 'Бездротові навушники',
             'sku' => 'AUDIO-0099',
             'price' => 3200.50,
-            'is_active' => true,
             'tags' => $tags->pluck('id')->toArray(),
         ];
 
-        $response = $this->withHeaders(['X-App-Client' => 'TestRunner'])
-            ->postJson('/catalog', $payload);
+        $response = $this->post('/catalog', $payload);
 
-        $response->assertStatus(201);
+        $response->assertRedirect(route('catalog.index'));
 
         $this->assertDatabaseHas('products', [
             'sku' => 'AUDIO-0099',
@@ -55,10 +53,10 @@ class ProductDatabaseTest extends TestCase
             'category_id' => $category->id,
         ]);
 
-        $productId = $response->json('data.id');
+        $product = Product::where('sku', 'AUDIO-0099')->firstOrFail();
         foreach ($tags as $tag) {
             $this->assertDatabaseHas('product_tag', [
-                'product_id' => $productId,
+                'product_id' => $product->id,
                 'tag_id' => $tag->id,
             ]);
         }
