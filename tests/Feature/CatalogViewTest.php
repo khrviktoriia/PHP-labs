@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Tag;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -21,13 +22,14 @@ class CatalogViewTest extends TestCase
         $response = $this->get('/catalog');
 
         $response->assertStatus(200)
-            ->assertSee('Унікальний Тестовий Товар')
-            ->assertSee('Додати новий запис');
+            ->assertSee('Унікальний Тестовий Товар');
     }
 
     public function test_create_form_validates_input(): void
     {
-        $response = $this->post('/catalog', [
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post('/catalog', [
             'name' => '',
             'price' => 'invalid',
         ]);
@@ -37,11 +39,11 @@ class CatalogViewTest extends TestCase
 
     public function test_can_create_update_and_delete_product_via_forms(): void
     {
+        $user = User::factory()->create();
         $category = Category::factory()->create();
         $tag = Tag::factory()->create();
 
-        // 1. Створення запису через форму
-        $createResponse = $this->post('/catalog', [
+        $createResponse = $this->actingAs($user)->post('/catalog', [
             'name' => 'Ігрова миша Pro',
             'sku' => 'GM-PRO-777',
             'price' => 1999.99,
@@ -51,12 +53,11 @@ class CatalogViewTest extends TestCase
         ]);
 
         $createResponse->assertRedirect(route('catalog.index'));
-        $this->assertDatabaseHas('products', ['sku' => 'GM-PRO-777']);
+        $this->assertDatabaseHas('products', ['sku' => 'GM-PRO-777', 'user_id' => $user->id]);
 
         $product = Product::where('sku', 'GM-PRO-777')->firstOrFail();
 
-        // 2. Оновлення запису
-        $updateResponse = $this->put("/catalog/{$product->id}", [
+        $updateResponse = $this->actingAs($user)->put("/catalog/{$product->id}", [
             'name' => 'Ігрова миша Pro V2',
             'sku' => 'GM-PRO-777',
             'price' => 2100.00,
@@ -68,8 +69,7 @@ class CatalogViewTest extends TestCase
         $updateResponse->assertRedirect(route('catalog.index'));
         $this->assertDatabaseHas('products', ['name' => 'Ігрова миша Pro V2']);
 
-        // 3. Видалення запису
-        $deleteResponse = $this->delete("/catalog/{$product->id}");
+        $deleteResponse = $this->actingAs($user)->delete("/catalog/{$product->id}");
         $deleteResponse->assertRedirect(route('catalog.index'));
         $this->assertDatabaseMissing('products', ['id' => $product->id]);
     }

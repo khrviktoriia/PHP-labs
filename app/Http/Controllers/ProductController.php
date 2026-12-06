@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Http\Controllers;
 
 use App\Models\Category;
@@ -16,15 +14,22 @@ class ProductController extends Controller
 {
     public function index(): View
     {
-        $items = Product::with(['category', 'tags'])->orderBy('id', 'desc')->paginate(10);
+        $items = Product::with(['category', 'tags'])->latest()->paginate(10);
 
         return view('catalog.index', compact('items'));
     }
 
+    public function show(Product $catalog): View
+    {
+        $catalog->load(['category', 'tags']);
+
+        return view('catalog.show', ['item' => $catalog]);
+    }
+
     public function create(): View
     {
-        $categories = Category::orderBy('name')->get();
-        $tags = Tag::orderBy('name')->get();
+        $categories = Category::all();
+        $tags = Tag::all();
 
         return view('catalog.create', compact('categories', 'tags'));
     }
@@ -41,6 +46,7 @@ class ProductController extends Controller
             'tags.*' => ['integer', 'exists:tags,id'],
         ]);
 
+        $validated['user_id'] = auth()->id();
         $product = Product::create($validated);
 
         if (! empty($validated['tags'])) {
@@ -50,24 +56,20 @@ class ProductController extends Controller
         return redirect()->route('catalog.index')->with('success', 'Товар успішно створено!');
     }
 
-    public function show(Product $catalog): View
-    {
-        $catalog->load(['category', 'tags']);
-
-        return view('catalog.show', ['item' => $catalog]);
-    }
-
     public function edit(Product $catalog): View
     {
-        $categories = Category::orderBy('name')->get();
-        $tags = Tag::orderBy('name')->get();
-        $catalog->load('tags');
+        $this->authorize('update', $catalog);
+
+        $categories = Category::all();
+        $tags = Tag::all();
 
         return view('catalog.edit', compact('catalog', 'categories', 'tags'));
     }
 
     public function update(Request $request, Product $catalog): RedirectResponse
     {
+        $this->authorize('update', $catalog);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:255'],
             'sku' => ['required', 'string', Rule::unique('products', 'sku')->ignore($catalog->id)],
@@ -86,6 +88,7 @@ class ProductController extends Controller
 
     public function destroy(Product $catalog): RedirectResponse
     {
+        $this->authorize('delete', $catalog);
         $catalog->delete();
 
         return redirect()->route('catalog.index')->with('success', 'Товар успішно видалено!');
