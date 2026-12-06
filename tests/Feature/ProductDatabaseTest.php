@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Tag;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -43,7 +44,8 @@ class ProductDatabaseTest extends TestCase
             'tags' => $tags->pluck('id')->toArray(),
         ];
 
-        $response = $this->post('/catalog', $payload);
+        $user = User::factory()->create();
+        $response = $this->actingAs($user)->post('/catalog', $payload);
 
         $response->assertRedirect(route('catalog.index'));
 
