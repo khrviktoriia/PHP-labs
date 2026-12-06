@@ -18,7 +18,7 @@
                     "Auth"
                 ],
                 "summary": "Реєстрація нового користувача та отримання Bearer-токена",
-                "operationId": "5d4fa5d5607ed675ba93907e1fc94534",
+                "operationId": "e6d1fcf1feab4f92eacb72353c6dfbcd",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -72,7 +72,7 @@
                     "Auth"
                 ],
                 "summary": "Автентифікація користувача та отримання Bearer-токена",
-                "operationId": "67d6d0fdd54fba132e1b6f55ca254183",
+                "operationId": "72bf786ad8ff53c7391309c836350a8d",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -115,7 +115,7 @@
                     "Auth"
                 ],
                 "summary": "Вихід із системи (відкликання поточного токена)",
-                "operationId": "28d48c13fca984400ac8de99f54ee13a",
+                "operationId": "5660f1ae61b95f0283dfc205d5ffdad5",
                 "responses": {
                     "200": {
                         "description": "Вихід виконано успішно"
@@ -137,7 +137,7 @@
                     "Products"
                 ],
                 "summary": "Отримати список товарів із пагінацією",
-                "operationId": "645256586450da9881e2fe9ed1024521",
+                "operationId": "3585b45f42921491eef9c5a91fa8d2a8",
                 "responses": {
                     "200": {
                         "description": "Успішне отримання списку"
@@ -149,7 +149,7 @@
                     "Products"
                 ],
                 "summary": "Створити новий товар",
-                "operationId": "5c64e84cc4ad3cc8d4f458a2164932fa",
+                "operationId": "4ae952b2edbdb753c67f42b39a9d3af4",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -169,10 +169,6 @@
                                         "format": "float",
                                         "example": 45999.99
                                     },
-                                    "stock_quantity": {
-                                        "type": "integer",
-                                        "example": 5
-                                    },
                                     "category_id": {
                                         "type": "integer",
                                         "example": 1
@@ -190,7 +186,6 @@
                                 },
                                 "required": [
                                     "name",
-                                    "sku",
                                     "price",
                                     "category_id"
                                 ]
@@ -204,10 +199,10 @@
                         "description": "Сутність успішно створено"
                     },
                     "401": {
-                        "description": "Неавторизований доступ (відсутній токен)"
+                        "description": "Неавторизований доступ"
                     },
                     "422": {
-                        "description": "Помилка валідації вхідних даних"
+                        "description": "Помилка валідації"
                     }
                 },
                 "security": [
@@ -223,7 +218,7 @@
                     "Products"
                 ],
                 "summary": "Отримати детальну інформацію про товар",
-                "operationId": "1add5d6cf95e0730ed090c24b93c604f",
+                "operationId": "b785daed0806e62fa44dc00211ca82b3",
                 "parameters": [
                     {
                         "name": "id",
@@ -248,7 +243,7 @@
                     "Products"
                 ],
                 "summary": "Оновити власний товар",
-                "operationId": "add069f67ed897076cc45c09fb835f4b",
+                "operationId": "0c0a59fadfffdbb923df5489c0151b48",
                 "parameters": [
                     {
                         "name": "id",
@@ -259,50 +254,12 @@
                         }
                     }
                 ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "example": "Оновлений Ноутбук Pro"
-                                    },
-                                    "sku": {
-                                        "type": "string",
-                                        "example": "NB-2026-01"
-                                    },
-                                    "price": {
-                                        "type": "number",
-                                        "format": "float",
-                                        "example": 42999
-                                    },
-                                    "category_id": {
-                                        "type": "integer",
-                                        "example": 1
-                                    }
-                                },
-                                "required": [
-                                    "name",
-                                    "sku",
-                                    "price",
-                                    "category_id"
-                                ]
-                            }
-                        }
-                    },
-                    "required": true
-                },
                 "responses": {
                     "200": {
                         "description": "Сутність успішно оновлено"
                     },
-                    "401": {
-                        "description": "Неавторизований доступ"
-                    },
                     "403": {
-                        "description": "Forbidden (спроба змінити чужий запис)"
+                        "description": "Forbidden"
                     }
                 },
                 "security": [
@@ -316,7 +273,7 @@
                     "Products"
                 ],
                 "summary": "Видалити власний товар",
-                "operationId": "b589f291e75dfe26c40b68c1e289cd52",
+                "operationId": "1d718b2716fd9d7bbd91b05e7690f902",
                 "parameters": [
                     {
                         "name": "id",
@@ -328,14 +285,11 @@
                     }
                 ],
                 "responses": {
-                    "200": {
+                    "204": {
                         "description": "Товар видалено"
                     },
-                    "401": {
-                        "description": "Неавторизований доступ"
-                    },
                     "403": {
-                        "description": "Forbidden (спроба видалити чужий запис)"
+                        "description": "Forbidden"
                     }
                 },
                 "security": [

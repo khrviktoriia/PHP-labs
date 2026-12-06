@@ -34,7 +34,7 @@ class CatalogViewTest extends TestCase
             'price' => 'invalid',
         ]);
 
-        $response->assertSessionHasErrors(['name', 'sku', 'price', 'category_id']);
+        $response->assertSessionHasErrors(['name', 'price', 'category_id']);
     }
 
     public function test_can_create_update_and_delete_product_via_forms(): void
